@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+{% if featured %}
+<section class="featured shell" aria-labelledby="featured-title">
+  <div class="featured-heading">
+    <h1 id="featured-title">Pilihan editor.</h1>
+    <p>Satu ringkasan pilihan untuk dibaca hari ini.</p>
+  </div>
+  <article class="featured-card">
+    {% if featured.thumbnail_url %}<a class="featured-media" href="{{ featured.get_absolute_url }}"><img src="{{ featured.thumbnail_url }}" alt="Thumbnail {{ featured.original_title }}" width="1280" height="720" loading="eager"></a>{% endif %}
+    <div class="featured-content"><p class="kicker"><a href="{{ featured.category.get_absolute_url }}">{{ featured.category.name }}</a><span aria-hidden="true"> · </span><span>{{ featured.channel_name }}</span></p><h2><a href="{{ featured.get_absolute_url }}">{{ featured.summary.headline }}</a></h2><p>{{ featured.summary.deck }}</p><a class="text-link" href="{{ featured.get_absolute_url }}">Baca ringkasan <span aria-hidden="true">↗</span></a></div>
+  </article>
+</section>
+{% endif %}
+<section id="latest" class="latest shell">
+  <div class="section-heading">{% if featured %}<h2>Terbaru dari PodTeks.</h2>{% else %}<h1>Terbaru dari PodTeks.</h1>{% endif %}<a class="text-link" href="{% url 'feed' %}">Ikuti lewat RSS <span aria-hidden="true">↗</span></a></div>
+  {% if latest %}<div class="episode-grid">{% for episode in latest %}{% include "partials/episode-card.html" %}{% endfor %}</div>{% else %}<div class="empty-state"><h3>Belum ada ringkasan yang terbit.</h3><p>Episode pertama akan muncul di sini setelah melewati proses editorial.</p></div>{% endif %}
+</section>
+<section class="category-band shell"><div><p class="eyebrow">JELAJAHI TOPIK</p><h2>Ikuti percakapan yang ingin Anda pahami.</h2></div><div class="category-links">{% for category in categories %}<a href="{{ category.get_absolute_url }}"><span>{{ category.name }}</span><span aria-hidden="true">↗</span></a>{% endfor %}</div></section>
+{% endblock %}

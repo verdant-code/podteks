@@ -1,0 +1,49 @@
+{% load static %}
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-site-verification" content="nCXaArLsJMfbInegvga_XJOWjCEAtL1Cye1qkETOp8c">
+  <title>{% block title %}{{ page_title|default:"PodTeks" }}{% endblock %}</title>
+  <meta name="description" content="{{ meta_description|default:"Ringkasan podcast Indonesia yang singkat, berimbang, dan tetap terhubung ke sumber aslinya." }}">
+  {% if meta_robots %}<meta name="robots" content="{{ meta_robots }}">{% endif %}
+  <link rel="canonical" href="{{ site_url }}{{ request.path }}">
+  <meta property="og:site_name" content="PodTeks">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:title" content="{{ page_title|default:"PodTeks" }}">
+  <meta property="og:description" content="{{ meta_description|default:"Ringkasan podcast Indonesia yang singkat dan tetap terhubung ke sumber asli." }}">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  {% block og_image %}{% endblock %}
+  <link rel="alternate" type="application/rss+xml" title="PodTeks" href="{% url 'feed' %}">
+  <link rel="icon" type="image/png" sizes="512x512" href="{% url 'favicon' %}">
+  <link rel="apple-touch-icon" href="{% url 'favicon' %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=20260818-takeaway-layout">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke isi</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="{% url 'home' %}" aria-label="PodTeks beranda"><img class="brand-logo" src="{% url 'brand-logo' %}" alt="PodTeks" width="155" height="40"></a>
+      <nav class="main-nav" aria-label="Navigasi utama">
+        {% for category in site_categories %}<a href="{{ category.get_absolute_url }}">{{ category.name }}</a>{% endfor %}
+      </nav>
+      <form class="search-form" action="{% url 'search' %}" method="get">
+        <label class="visually-hidden" for="site-search">Cari ringkasan</label>
+        <input id="site-search" name="q" type="search" placeholder="Cari" value="{{ request.GET.q|default:'' }}">
+        <button type="submit">Cari</button>
+      </form>
+    </div>
+  </header>
+  <main id="main-content">{% block content %}{% endblock %}</main>
+  <footer class="site-footer">
+    <div class="shell footer-grid">
+      <div><a class="brand" href="{% url 'home' %}" aria-label="PodTeks beranda"><img class="brand-logo" src="{% url 'brand-logo' %}" alt="PodTeks" width="155" height="40"></a><p>Insight podcast dalam format yang lebih cepat dibaca dan mudah ditinjau ulang.</p></div>
+      <div><h2>Tentang</h2><a href="{% url 'about' %}">Tentang PodTeks</a><a href="{% url 'contact' %}">Kontak</a></div>
+      <div><h2>Kebijakan</h2><a href="{% url 'correction' %}">Koreksi</a><a href="{% url 'copyright' %}">Hak cipta</a><a href="{% url 'privacy' %}">Privasi</a><a href="{% url 'terms' %}">Syarat penggunaan</a></div>
+    </div>
+    <div class="shell footer-bottom"><span>© {% now "Y" %} PodTeks</span><a href="{% url 'feed' %}">RSS</a></div>
+  </footer>
+</body>
+</html>

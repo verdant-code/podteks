@@ -1,0 +1,119 @@
+name: podteks
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    mem_limit: 768m
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - podteks_postgres_data:/var/lib/postgresql/data
+    networks: [podteks_private]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    mem_limit: 256m
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - podteks_redis_data:/data
+    networks: [podteks_private]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  web:
+    build: .
+    restart: unless-stopped
+    mem_limit: 768m
+    env_file: ${PODTEKS_ENV_FILE:-.env.production}
+    command: ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2", "--timeout", "120", "--access-logfile", "-", "--error-logfile", "-"]
+    ports:
+      - "127.0.0.1:8182:8000"
+    volumes:
+      - podteks_staticfiles:/app/staticfiles
+      - podteks_media:/app/media
+      - podteks_model_cache:/app/var/models
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    networks: [podteks_private]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  worker:
+    build: .
+    restart: unless-stopped
+    mem_limit: 6g
+    env_file: ${PODTEKS_ENV_FILE:-.env.production}
+    command: ["celery", "-A", "config", "worker", "--loglevel=INFO", "--concurrency=1", "--hostname=podteks-worker@%h"]
+    volumes:
+      - podteks_media:/app/media
+      - podteks_model_cache:/app/var/models
+      - podteks_work:/app/var/audio
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    networks: [podteks_private]
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d podteks-worker@$${HOSTNAME} | grep -q pong"]
+      interval: 60s
+      timeout: 20s
+      retries: 3
+
+  scheduler:
+    build: .
+    restart: unless-stopped
+    mem_limit: 256m
+    env_file: ${PODTEKS_ENV_FILE:-.env.production}
+    command: ["celery", "-A", "config", "beat", "--loglevel=INFO", "--schedule=/app/var/celerybeat-schedule"]
+    volumes:
+      - podteks_work:/app/var
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    networks: [podteks_private]
+
+  telegram-bot:
+    build: .
+    restart: unless-stopped
+    mem_limit: 256m
+    profiles: ["telegram"]
+    env_file: ${PODTEKS_ENV_FILE:-.env.production}
+    command: ["python", "manage.py", "telegram_bot"]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    networks: [podteks_private]
+
+networks:
+  podteks_private:
+    name: podteks_private
+    driver: bridge
+
+volumes:
+  podteks_postgres_data:
+    name: ${PODTEKS_VOLUME_PREFIX:-podteks}_postgres_data
+  podteks_redis_data:
+    name: ${PODTEKS_VOLUME_PREFIX:-podteks}_redis_data
+  podteks_staticfiles:
+    name: ${PODTEKS_VOLUME_PREFIX:-podteks}_staticfiles
+  podteks_media:
+    name: ${PODTEKS_VOLUME_PREFIX:-podteks}_media
+  podteks_model_cache:
+    name: ${PODTEKS_VOLUME_PREFIX:-podteks}_model_cache
+  podteks_work:
+    name: ${PODTEKS_VOLUME_PREFIX:-podteks}_work

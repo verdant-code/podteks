@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="latest shell" aria-labelledby="archive-title">
+  <div class="section-heading"><h1 id="archive-title">Terbaru di {{ archive_title }}.</h1></div>
+  {% if episodes %}<div class="episode-grid">{% for episode in episodes %}{% include "partials/episode-card.html" %}{% endfor %}</div>{% else %}<div class="empty-state"><h2>Belum ada ringkasan di sini.</h2><p>Kembali lagi setelah episode baru melewati tinjauan editorial.</p></div>{% endif %}
+</section>
+{% endblock %}

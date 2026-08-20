@@ -1,0 +1,2 @@
+# Install only after reviewing the off-server copy and retention plan.
+17 2 * * * root /root/podteks/deploy/podteks-backup.sh >> /var/log/podteks-backup.log 2>&1

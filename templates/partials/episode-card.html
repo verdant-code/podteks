@@ -1,0 +1,7 @@
+<article class="episode-card">
+  {% if episode.thumbnail_url %}<a href="{{ episode.get_absolute_url }}" class="card-image"><img src="{{ episode.thumbnail_url }}" alt="Thumbnail {{ episode.original_title }}" width="640" height="360" loading="lazy"></a>{% endif %}
+  <div class="card-meta"><a href="{{ episode.category.get_absolute_url }}">{{ episode.category.name }}</a><span>{{ episode.channel_name }}</span></div>
+  <h3><a href="{{ episode.get_absolute_url }}">{{ episode.summary.headline }}</a></h3>
+  <p>{{ episode.summary.deck }}</p>
+  <a class="text-link" href="{{ episode.get_absolute_url }}">Baca <span aria-hidden="true">↗</span></a>
+</article>

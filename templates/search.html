@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="archive-hero shell"><p class="eyebrow">PENCARIAN</p><h1>{% if query %}Hasil untuk “{{ query }}”{% else %}Cari ringkasan{% endif %}</h1><p>Temukan episode berdasarkan topik, judul, atau kanal sumber.</p></section>
+<section class="archive-results shell">{% if query and episodes %}<div class="episode-grid">{% for episode in episodes %}{% include "partials/episode-card.html" %}{% endfor %}</div>{% elif query %}<div class="empty-state"><h2>Tidak ada hasil yang cocok.</h2><p>Coba kata kunci lain atau telusuri kategori di navigasi.</p></div>{% else %}<div class="empty-state"><h2>Mulai dengan satu kata kunci.</h2><p>Gunakan kolom cari di bagian atas halaman.</p></div>{% endif %}</section>
+{% endblock %}
